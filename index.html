@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Aryavarta Academy: After Hours</title>
+  <script type="module" crossorigin src="./assets/index-CTZBFCZX.js"></script>
+  <script type="module" src="./assets/mobile.js"></script>
+  <script type="module" src="./assets/pwa.js"></script>
+  <script type="module" src="./assets/settings.js"></script>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#1e0a08" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Aryavarta" />
+  <link rel="stylesheet" crossorigin href="./assets/index-KrSoxW4B.css">
+</head>
+<body>
+  <div id="game"></div>
+
+  <!-- In-game HUD -->
+  <div id="hud" class="hidden">
+    <div id="crosshair"></div>
+    <div id="prompt"></div>
+    <div id="objective"><span class="label">OBJECTIVES &nbsp;·&nbsp; [Tab]</span><div id="objective-text"></div></div>
+    <div id="location"></div>
+    <div id="caption"></div>
+    <div id="stamina"><div id="stamina-fill"></div></div>
+    <div id="noise"><div id="noise-label">NOISE · silent</div><div id="noise-bar"><div id="noise-fill"></div></div></div>
+    <div id="inventory"></div>
+    <div id="mp-hud" class="hidden"></div>
+  </div>
+
+  <div id="hide-overlay" class="hidden"><div class="hint">Hiding in the almirah — hold your breath. [E] to get out</div></div>
+
+  <div id="fade"></div>
+
+  <!-- Note reader -->
+  <div id="note" class="overlay hidden">
+    <div class="paper">
+      <div id="note-title"></div>
+      <div id="note-body"></div>
+      <div class="hint">[E] / click to close</div>
+    </div>
+  </div>
+
+
+  <!-- Title screen -->
+  <div id="title" class="menu-screen">
+    <div class="menu-box">
+      <h1>Aryavarta Academy<span>After Hours</span></h1>
+      <p class="tagline">You forgot something. The school didn't.</p>
+      <button data-action="start">Begin</button>
+      <button data-action="controls">Controls</button>
+      <button data-action="settings">Settings</button>
+      <button data-action="about">About</button>
+      <button data-action="credits">Credits</button>
+      <p class="small-print">Headphones recommended. Contains flickering lights.</p>
+    </div>
+    <button data-action="patchnotes" class="small-btn patch-btn">Patch Notes</button>
+  </div>
+
+  <!-- Mode select -->
+  <div id="mode" class="menu-screen hidden">
+    <div class="menu-box">
+      <h2>CHOOSE MODE</h2>
+      <button data-action="single">Singleplayer</button>
+      <button data-action="multi">Multiplayer</button>
+      <button data-action="back-title">Back</button>
+    </div>
+  </div>
+
+  <!-- Multiplayer: name tag + create / join -->
+  <div id="mp" class="menu-screen hidden">
+    <div class="menu-box mp-box">
+      <h2>MULTIPLAYER</h2>
+      <label class="mp-field"><span>Your name tag</span><input id="mp-name" type="text" maxlength="16" placeholder="e.g. Vanij" autocomplete="off" spellcheck="false" /></label>
+      <button data-action="create-lobby">Create Lobby</button>
+      <div class="mp-or">— or join a friend —</div>
+      <label class="mp-field"><span>Lobby code</span><input id="mp-code" type="text" maxlength="6" placeholder="ABC123" autocomplete="off" spellcheck="false" /></label>
+      <button data-action="join-lobby">Join Lobby</button>
+      <p id="mp-status" class="mp-status"></p>
+      <button data-action="back-mode">Back</button>
+    </div>
+  </div>
+
+  <!-- Lobby -->
+  <div id="lobby" class="menu-screen hidden">
+    <div class="menu-box mp-box">
+      <div class="credits-kicker">LOBBY CODE</div>
+      <div id="lobby-code" class="lobby-code">------</div>
+      <div class="lobby-copy">
+        <button data-action="copy-code" class="small-btn">Copy Code</button>
+        <button data-action="copy-link" class="small-btn">Copy Invite Link</button>
+      </div>
+      <p id="lobby-copied" class="mp-status"></p>
+      <div class="credits-rule"><span></span><i></i><span></span></div>
+      <div class="credits-kicker">PLAYERS (<span id="lobby-count">1</span>)</div>
+      <ul id="lobby-players" class="lobby-players"></ul>
+      <button data-action="start-match" id="lobby-start">Start Game</button>
+      <p id="lobby-wait" class="mp-status">Waiting for the host to start…</p>
+      <button data-action="leave-lobby">Leave Lobby</button>
+    </div>
+  </div>
+
+  <!-- Pause menu -->
+  <div id="pause" class="menu-screen hidden">
+    <div class="menu-box">
+      <h2>PAUSED</h2>
+      <button data-action="resume">Resume</button>
+      <button data-action="controls">Controls</button>
+      <button data-action="settings">Settings</button>
+      <button data-action="restart">Restart Level</button>
+      <button data-action="quit">Quit to Title</button>
+    </div>
+  </div>
+
+  <!-- Controls panel -->
+  <div id="controls" class="menu-screen hidden">
+    <div class="menu-box">
+      <h2>CONTROLS</h2>
+      <table class="keys">
+        <tr><td>W A S D</td><td>Move</td></tr>
+        <tr><td>Mouse</td><td>Look</td></tr>
+        <tr><td>Shift</td><td>Sprint</td></tr>
+        <tr><td>C</td><td>Crouch (toggle) — slow, quiet, hard to see</td></tr>
+        <tr><td>E</td><td>Interact / close note</td></tr>
+        <tr><td>F</td><td>Torch: drains its battery, find spares around the campus</td></tr>
+        <tr><td>Esc</td><td>Pause</td></tr>
+        <tr><td>Hold M</td><td>Free the mouse cursor</td></tr>
+        <tr><td>Tab</td><td>Show objectives</td></tr>
+        <tr><td>1 2 3 / Scroll</td><td>Switch inventory slot</td></tr><tr><td>Left click / R</td><td>Use the selected item (fire the shotgun, swap a torch battery)</td></tr><tr><td>Q</td><td>Drop the selected item</td></tr>
+      </table>
+      <p class="about-text">He sees your torch from far away. Sprinting is loud.<br />Hide in a classroom almirah — unless he saw you get in.<br />He never enters the Infirmary.</p>
+      <button data-action="back">Back</button>
+    </div>
+  </div>
+
+  <!-- Settings panel -->
+  <div id="settings" class="menu-screen hidden">
+    <div class="menu-box">
+      <h2>SETTINGS</h2>
+      <label>Mouse sensitivity <input type="range" id="set-sens" min="0.2" max="3" step="0.1" /><span id="set-sens-v"></span></label>
+      <label>Volume <input type="range" id="set-vol" min="0" max="1" step="0.05" /><span id="set-vol-v"></span></label>
+      <label>Render resolution
+        <select id="set-res">
+          <option value="180">180p (fastest)</option>
+          <option value="240">240p (default)</option>
+          <option value="360">360p</option>
+          <option value="480">480p</option>
+        </select>
+      </label>
+      <label>CRT filter <input type="checkbox" id="set-crt" /></label>
+      <label>Invert mouse Y <input type="checkbox" id="set-inv" /></label>
+      <label>Jumpscares <input type="checkbox" id="set-scares" /></label>
+      <button data-action="back">Back</button>
+    </div>
+  </div>
+
+  <!-- About panel -->
+  <div id="about" class="menu-screen hidden">
+    <div class="menu-box">
+      <h2>ABOUT</h2>
+      <p class="about-text">Aryavarta Academy, est. 1984. Five floors around a courtyard, sections A to G for every class.<br /><br />
+        In 2011 a boy called Roll No. 31 never came down after the last bell. The attendance master never stopped calling the roll.<br /><br />
+        All places, people and events are fictional. The building is loosely inspired by the look of a typical Indian school campus.</p>
+      <button data-action="back">Back</button>
+    </div>
+  </div>
+
+  <!-- Credits panel -->
+  <div id="credits" class="menu-screen hidden">
+    <div class="menu-box credits-box">
+      <div class="credits-kicker">Aryavarta Academy · After Hours</div>
+      <h2 class="credits-title">CREDITS</h2>
+      <div class="credits-rule"><span></span><i></i><span></span></div>
+      <div class="credit"><span class="name">Vanij</span><span class="role">Main Game Developer</span></div>
+      <div class="credits-dot">◆</div>
+      <div class="credit"><span class="name">Vinan</span><span class="role">Pictures &amp; Infrastructure Help</span></div>
+      <div class="credits-rule"><span></span><i></i><span></span></div>
+      <p class="credits-thanks">Thank you for playing.</p>
+      <button data-action="back">Back</button>
+    </div>
+  </div>
+
+  <!-- Patch notes panel -->
+  <div id="patchnotes" class="menu-screen hidden">
+    <div class="menu-box">
+      <h2>PATCH NOTES</h2>
+      <div class="patch-list">
+        <h3>v4.4 · CHAT</h3>
+        <ul>
+          <li>New <b>chat</b>: press <b>/</b> to type, <b>Enter</b> to send, <b>Esc</b> to close. On phones, tap the CHAT button at the top right, next to pause.</li>
+          <li>In multiplayer, everyone in your game sees your messages. The game keeps running while you type, so watch your back.</li>
+          <li>The <b>basketball court</b> moved to the courtyard, right next to the main school entrance on the right. The signposts point to its new spot.</li>
+          <li>The phone CHAT button moved to the top right, so the Netlify badge no longer covers it.</li>
+        </ul>
+        <h3>v4.3 · DARKER NIGHT</h3>
+        <ul>
+          <li>You can now <b>sprint in any direction</b>: forwards, backwards and sideways. The phone RUN button works the same way.</li>
+          <li>The outdoors is <b>darker</b>. Less moonlight, deeper fog colour, and the snow doesn't glow as much. Indoors is unchanged.</li>
+        </ul>
+        <h3>v4.2 · BIGGER CAMPUS</h3>
+        <ul>
+          <li>Fixed: you could keep sprinting with an empty stamina bar. Now, once it runs out, you can't sprint again until it refills to 30%.</li>
+          <li>Every key has its own model now: a heavy black iron store key, an ornate brass record room key, and two different junk keys in the box. The store and record keys also have hotbar icons.</li>
+          <li>Drawers are real drawers now. They slide open, stay open, and slide shut when you use them again. There's a new one in the Principal's desk too.</li>
+          <li>Fixed: the music box carol drifted off the beat. It now plays in steady time.</li>
+          <li>The founder's portrait is a proper old photograph now.</li>
+          <li>The <b>canteen</b> is much bigger, with more tables.</li>
+          <li>The <b>sports field</b> stretches much further back.</li>
+          <li>The buses moved to their own <b>Bus Bay</b> on the east side, with a bus exit gate. The old bus area in front of the main block is now the Courtyard.</li>
+          <li>New <b>basketball court</b> on the left as you come in through the main gate.</li>
+          <li><b>Signposts</b> around the campus point the way to the Main Block, Canteen, Sports Field, Bus Bay, Basketball Court, Front Gate and Assembly Stage.</li>
+        </ul>
+        <h3>v4.1 · HE HEARS YOU</h3>
+        <ul>
+          <li>Noise carries <b>much further</b>. Walking is heard about 22 m away, running about 90 m, crouching only about 7 m.</li>
+          <li>When Masterji hears you, he <b>runs</b> to the spot of your last noise instead of strolling over.</li>
+          <li><b>Black form:</b> he now appears about 60 m away from you, and he <b>always knows where you are</b>, even without seeing you. Only hiding in an almirah or reaching the Infirmary breaks it.</li>
+          <li>When you hide from his black form, he rushes to the last noise you made and searches there.</li>
+          <li>His black form now moves at <b>full rush speed (5x)</b> in every mode. You sprint 3x, so you can't outrun him for long. Head straight for the gate, or hide.</li>
+        </ul>
+        <h3>v4.0 · THE SPARE KEY</h3>
+        <ul>
+          <li>The spare main gate key is <b>not in the Infirmary drawer anymore</b>. Someone moved it, and the trail runs across the whole school. The watchman's log and the drawer both have new clues.</li>
+          <li>Two new locked rooms: the <b>Store Room</b> (ground floor, far west end) and the <b>Record Room</b> (1st floor, far east end). Each has its own padlock and its own key.</li>
+          <li>Keys have names now and sit in your hotbar. Each one opens one thing, and stays in the padlock once you use it.</li>
+          <li>Search properly. Not every key is the right key, and not every file is worth reading. One is.</li>
+          <li>Your objectives update as you follow the trail.</li>
+          <li>Masterji no longer gets stuck trying to walk into a locked room.</li>
+          <li>The note hidden in the Infirmary says something new…</li>
+        </ul>
+        <h3>v3.9 · PLAYTEST FIXES</h3>
+        <ul>
+          <li><b>Masterji no longer forgets you</b> when you turn a corner. Once he's chasing, he keeps hunting you until you hide or reach somewhere safe.</li>
+          <li><b>He hears much more now.</b> Footsteps, running and dropped items carry about three times as far. If you make noise close to him, he comes straight for you. Heard from further off, he hurries over to check.</li>
+          <li>Dropping something makes noise now.</li>
+          <li>A <b>+ crosshair</b> shows while you hold the shotgun or the slingshot.</li>
+          <li>Fixed: you could walk through the banner and posts on the assembly stage.</li>
+          <li>Fixed: you could pick up batteries and other items through walls.</li>
+          <li>Fixed: the "Merry Christmas" message popped up again every time you paused or read a note. Now it shows once, when you start a game from the title screen.</li>
+          <li>Fixed: on phones, the shoot button said KEY when you held the slingshot. It says FIRE now.</li>
+        </ul>
+        <h3>v3.8 · NIGHT WALK</h3>
+        <ul>
+          <li>Masterji sometimes <b>patrols outside</b> now: the Bus Area, the Playground, the Sports Field and the Front Gate. The yard is not safe anymore.</li>
+        </ul>
+        <h3>v3.7 · SLINGSHOT</h3>
+        <ul>
+          <li>New weapon: a <b>slingshot with 4 marbles</b>. Left click to fire.</li>
+          <li>A hit stuns Masterji for 4 seconds (2 in his black form). He just shakes it off after, with no frenzy rush.</li>
+          <li>Weaker than the shotgun, but much easier to find. Check the Infirmary.</li>
+        </ul>
+        <h3>v3.6 · CHRISTMAS</h3>
+        <ul>
+          <li><b>Christmas decor</b> until 31 December: two big trees at the front gate, a small tree in the Lobby, blinking lights along the school front and a wreath over the entrance.</li>
+          <li>Each tree has presents under it.</li>
+          <li><b>Masterji wears a Santa cap</b> for December. It does not make him nicer.</li>
+          <li>Candy canes line the path from the gate to the school.</li>
+          <li>A snowman stands in the Playground, with a scarf, a hat and a carrot nose.</li>
+          <li><b>Way more Christmas:</b> lights and gold and green tinsel run along both walls of every corridor on every floor, with ornaments hanging from the ceilings.</li>
+          <li>Every classroom has its own little tree with presents, a string of lights and ornaments.</li>
+          <li>The Lobby is packed with lights and ornaments, and has stockings on the wall and a "Merry Christmas, Students!" sign.</li>
+          <li>A big MERRY CHRISTMAS banner hangs on the school. The Reception Foyer has lights, a banner and two trees out front.</li>
+          <li>Snow piles all over the campus, and four more snowmen.</li>
+          <li>Holiday banners hang in every corridor. Read the ones on the top floors…</li>
+          <li>Fixed: coloured specks no longer fill the screen when you turn on your torch. The torch dust is gone.</li>
+        </ul>
+        <h3>v3.5 · SETTINGS</h3>
+        <ul>
+          <li>New <b>gear button</b> on the title screen (next to Patch Notes) and in the pause menu opens Settings.</li>
+          <li>New <b>Clear screen</b> switch: removes the film grain, the dither pattern, the scanlines and the screen flicker for a clean picture.</li>
+          <li>New options: <b>Brightness</b>, <b>Field of view</b>, <b>Show FPS</b>, <b>Camera shake</b> and <b>Flickering lights</b> (good if flashing bothers you).</li>
+          <li>All on/off settings are now toggle switches, sorted into Screen and Comfort groups, with a <b>Reset to defaults</b> button.</li>
+          <li>720p and 1080p added to Render resolution.</li>
+          <li>Install App and Patch Notes no longer stretch or shine when you hover them. They just glow red, so Patch Notes stays clear of the gear.</li>
+        </ul>
+
+        <h3>v3.4 · FAIR RUN</h3>
+        <ul>
+          <li>While Masterji is in his black form, every player sprints <b>3x faster</b> (4.3 → 12.9 m/s), so you can outrun him if you keep moving. Your stamina refills when he changes.</li>
+          <li>Masterji no longer fades into the fog. You can now spot him far down a corridor, and the black form shows as a dark many-limbed shape.</li>
+        </ul>
+
+        <h3>v3.3 · AGONY</h3>
+        <ul>
+          <li>Shooting Masterji no longer makes him flicker and vanish. He drops to his knees where he stands, clawing at his head and screaming in agony, for <b>15 seconds</b>.</li>
+          <li>Then he breaks free and rushes you at <b>5x speed for 5 seconds</b>. He knows exactly where you are. Hiding unseen in an almirah and the Infirmary still keep you safe.</li>
+          <li>When you close the register, Masterji tears open into a <b>pitch-black monster with 34 limbs</b> and glowing red eyes. It hunts at <b>3x speed</b>, far faster than you can run.</li>
+          <li>The shotgun only stuns the black form for <b>5 seconds</b>.</li>
+        </ul>
+
+        <h3>v3.2 · HUNCHED</h3>
+        <ul>
+          <li>New chase pose: Masterji hunches forward with his head bowed, his arms hanging out to the sides and his hands low, fingers spread like claws.</li>
+          <li>Bigger hands with longer fingers. His two back arms now rise up behind his shoulders while he chases.</li>
+          <li>Fixed Masterji slowly leaning to one side: his twitches no longer build up into a permanent tilt.</li>
+          <li>He no longer carries his cane or the red register. Both hands are now empty claws.</li>
+          <li>His face twitches every now and then: a sudden head snap, one eye squeezing shut while the other goes wide, and a jerk of the jaw. More often while he's chasing you.</li>
+        </ul>
+
+        <h3>v3.1 · CLOSER</h3>
+        <ul>
+          <li>No more screen static when Masterji gets close. Instead, his body changes: he stretches taller, his jaw hangs open, his head bends sideways, his arms and claws reach for you, and he twitches and stutters.</li>
+          <li>New hotbar at the very bottom of the screen, styled like an old tin geometry box. Register pages are counted in chalk tally marks, and the torch battery is a little tube that fills up.</li>
+          <li>Captions no longer overlap the hotbar.</li>
+          <li>A proper brass key with a "Main gate" tag, and a real padlock on the gate chain. The key rises, pushes in, clicks and turns, the shackle springs open, and then the chain drops.</li>
+        </ul>
+
+        <h3>v3.0 · LIGHTS OUT</h3>
+        <p class="patch-sub">The biggest update yet.</p>
+        <ul>
+          <li><b>Inventory:</b> a 3-slot hotbar. Switch with <b>1 2 3</b> or the <b>scroll wheel</b>, use the held item with <b>left click</b> (or R), drop it with <b>Q</b>, and pick things back up with E.</li>
+          <li><b>Torch battery:</b> your torch now drains, flickers when low and dies when empty. Batteries are hidden around the campus. There's one waiting in the watchman's cabin.</li>
+          <li><b>The shotgun</b> now fires with left click while it's in your hand. Q drops it instead.</li>
+          <li><b>See what you're doing:</b> items fly into your hand, register pages flutter into your pocket, and the Infirmary drawer slides open. The key turns in the padlock, the chain drops and the gate grinds open. The register swallows its pages in a storm of paper.</li>
+          <li><b>Masterji is far scarier:</b> his eyes now shine through the dark from across the school. The screen shakes when he's close, and his footsteps boom when he chases you. Sometimes you'll see him standing at the end of a corridor... until you shine your torch at him.</li>
+          <li><b>Atmosphere:</b> a faint, endless fluorescent hum fills the school, and lights crackle and stutter around you. Dust drifts in your torch beam and film grain covers everything.</li>
+          <li><b>Menus:</b> new animations everywhere. A flickering title, sliding buttons, glowing hover, drifting fog... and sometimes something watching from the dark.</li>
+          <li>Phones get a hotbar you can tap, plus DROP and FIRE / BATTERY buttons.</li>
+        </ul>
+
+        <h3>v2.4 · SHOTGUN</h3>
+        <ul>
+          <li>There is now a rare chance (about 1 in 7 games) that a <b>double-barrel shotgun</b> is lying in the watchman's cabin.</li>
+          <li>It has only <b>2 shells</b>. Fire with left click on PC, or the <b>FIRE</b> button on phones.</li>
+          <li>A hit stuns Masterji: he screams and collapses off walls and ceilings (see v3.3 for what happens now).</li>
+          <li>The bang is very loud. Miss, and he knows exactly where you are.</li>
+          <li>In multiplayer there is only one shotgun. Whoever grabs it first gets it.</li>
+          <li>Someone dropped a note in the Infirmary. You'll have to look closely…</li>
+        </ul>
+
+        <h3>v2.3 · INSTALL THE APP</h3>
+        <ul>
+          <li>The game can now be installed as an app on PC, Android and iPhone, with its own icon and fullscreen window.</li>
+          <li>New <b>Install App</b> button on the title screen (top-left).</li>
+          <li>On PC: click the install icon in the Edge or Chrome address bar. On Android: Chrome menu → Install app. On iPhone: Safari → Share → Add to Home Screen.</li>
+          <li>Once installed, singleplayer keeps working even without internet. Multiplayer still needs a connection.</li>
+          <li>New app icon: Masterji, staring at you.</li>
+        </ul>
+
+        <h3>v2.2 · MOBILE</h3>
+        <ul>
+          <li>The game can now be played on phones and tablets with touch controls.</li>
+          <li>Left thumb moves, right thumb looks around, and there are buttons for RUN, USE, LIGHT, CROUCH, objectives and pause.</li>
+          <li>The game goes fullscreen when you start, and asks you to turn your phone sideways.</li>
+          <li>The Controls screen shows the touch controls on phones.</li>
+          <li>On computers, nothing changes: keyboard and mouse work as before.</li>
+        </ul>
+
+        <h3>v2.1 · RUN.</h3>
+        <ul>
+          <li>Almirahs now have slatted doors: you can peek out while hiding. Masterji still can't see you in there.</li>
+          <li>Masterji no longer talks. Now he only groans, hisses and rattles.</li>
+          <li>Your screen slowly turns red the closer he gets.</li>
+          <li>When he spots you, the screen flashes red and <b>"He saw you, RUN!"</b> appears at the top.</li>
+          <li>Longer stamina bar: sprint now lasts 18 seconds instead of 12.</li>
+          <li>Someone left a note on the playground slide…</li>
+        </ul>
+
+        <h3>v2.0 · THE MASTERJI UPDATE</h3>
+        <p class="patch-sub">The game is now called <b>Aryavarta Academy: After Hours</b>.</p>
+
+        <h3>v2.0 · MASTERJI</h3>
+        <ul>
+          <li>Brand new body: taller, bonier, more joints, clawed fingers, and two extra arms growing out of his back.</li>
+          <li>Glowing pinpoint eyes, a jaw that opens, old spectacles and a much worse jumpscare.</li>
+          <li>New animations: stiff cane-tapping walk, hunched lurching chase, twitchy glitches, and a head that turns to follow you.</li>
+          <li>Every now and then he drops to all fours and crawls across the floor, up the walls and along the ceiling. Look up.</li>
+        </ul>
+
+        <h3>v2.0 · SMARTER AI</h3>
+        <ul>
+          <li>Much better pathfinding: no more getting stuck on walls, corners and doors.</li>
+          <li>Hears footsteps close behind him, not just sprinting.</li>
+          <li>When he loses you, he heads where you were running and checks nearby almirahs.</li>
+          <li>Switches to whichever player is closer, and patrols less predictably.</li>
+          <li>Still fair: sprinting outruns him, breaking line of sight works, and hiding is safe if he didn't see you get in.</li>
+        </ul>
+
+        <h3>v2.0 · SOUND</h3>
+        <ul>
+          <li>Ragged breathing you can hear him by, a scream when he spots you, bone cracks, skittering, cane taps and almirah rattles.</li>
+        </ul>
+
+        <h3>v2.0 · WORLD</h3>
+        <ul>
+          <li>You can now walk through benches and desks, so they no longer block hiding spots.</li>
+          <li>Someone left something in Class VIII-E…</li>
+        </ul>
+      </div>
+      <button data-action="back">Back</button>
+    </div>
+  </div>
+
+  <!-- Ending -->
+  <div id="ending" class="menu-screen hidden">
+    <div class="menu-box">
+      <h2 id="ending-title">YOU GOT OUT</h2>
+      <p id="ending-text" class="about-text"></p>
+      <p id="ending-stats" class="small-print"></p>
+      <button data-action="restart">Play Again</button>
+      <button data-action="quit">Title Screen</button>
+    </div>
+  </div>
+
+  <!-- Caught -->
+  <div id="caught" class="menu-screen hidden">
+    <div class="menu-box">
+      <h2 class="caught-title">MARKED PRESENT</h2>
+      <p id="caught-text" class="about-text"></p>
+      <button data-action="retry">Try Again</button>
+      <button data-action="restart">Restart Level</button>
+      <button data-action="quit">Title Screen</button>
+    </div>
+  </div>
+
+  <div id="resume-hint" class="hidden">Click the game to lock the mouse</div>
+
+</body>
+</html>
