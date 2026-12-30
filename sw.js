@@ -1,7 +1,7 @@
-﻿// Aryavarta Academy: After Hours â€” offline helper.
+// Aryavarta Academy: After Hours â€” offline helper.
 // Always tries the internet first so updates show up straight away,
 // and falls back to the saved copy when there is no connection.
-const CACHE = "aryavarta-v4.4";
+const CACHE = "aryavarta-v4.5";
 const CORE = [
   "./",
   "./index.html",
